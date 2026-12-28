@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:?Thieu JWT_SECRET trong file .env}
+    volumes:
+      - news-data:/app/data
+    restart: unless-stopped
+
+  auth-service:
+    build: ./auth-service
+    environment:
+      PORT: 5000
+      JWT_SECRET: ${JWT_SECRET:?Thieu JWT_SECRET trong file .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Thieu ADMIN_PASSWORD trong file .env}
+      JWT_EXPIRES_IN: 2h
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+      - auth-service
+    restart: unless-stopped
+
+volumes:
+  news-data:
